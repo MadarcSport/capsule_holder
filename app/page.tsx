@@ -1,6 +1,5 @@
-import Configurator from '../components/Configurator';
+import Storefront from '../components/Storefront';
 
 export default function Home() {
-  return <main><Configurator /></main>;
+  return <main><Storefront /></main>;
 }
-
