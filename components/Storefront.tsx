@@ -9,6 +9,8 @@ const finishes = [{name:'Sunflower',color:'#f6c518'},{name:'Ruby red',color:'#c5
 const photos = [
   {src:'/images/coffee-station.png',label:'Coffee station',alt:'Concept rendering of a blue capsule organizer beside an espresso machine in a warm kitchen'},
   {src:'/images/drawer-detail.png',label:'Drawer detail',alt:'Concept rendering of a red capsule organizer with open silver drawers and espresso glasses'},
+  {src:'/images/dimensions.png',label:'Dimensions',alt:'Proposed organizer dimensions without glasses, 250 mm long, 105 mm wide and 205 mm high.'},
+  {src:'/images/packaging.png',label:'Packaging',alt:'Forma retail box concept in cream, espresso brown and copper with the blue organizer on the front.'},
 ];
 const PRICE=29.99;
 const money=(value:number)=>value.toLocaleString('en-US',{style:'currency',currency:'USD'});
@@ -32,10 +34,17 @@ export default function Storefront(){
     <header className="header"><a href="#top" className="wordmark" aria-label="Forma Coffee home">forma<span>.</span></a><nav aria-label="Main navigation"><a href="#top">Organizer</a><a href="#details">Features</a><a href="#specifications">Specifications</a></nav><button className="cart-trigger" onClick={()=>{setCheckout(false);setBasket(true);}}><BagIcon/><span>Basket</span><strong>{count}</strong></button></header>
     <div className="crumbs"><a href="#top">Coffee accessories</a><span>/</span><span>Capsule organizer</span></div>
     <section className="hero" id="top">
-      <div className="product-gallery"><div className="stage"><div className="stage-top"><span>{media===-1?'INTERACTIVE 3D':'PRODUCT GALLERY'}</span>{media===-1&&<button className="quiet" onClick={()=>{setReset(r=>r+1);setSpin(false);}}>Reset view</button>}</div>
-        {media===-1?<Viewer color={finishes[finish].color} open={open} onToggle={toggle} reset={reset} spin={spin} dimensions={dimensions}/>:<Image className="gallery-photo" src={photos[media].src} alt={photos[media].alt} fill sizes="(max-width: 900px) 90vw, 55vw"/>}
+      <div className="product-gallery"><div className="stage"><div className="stage-top"><span>{media===-1?'INTERACTIVE 3D':media===2?'PROPOSED DIMENSIONS':media===3?'PACKAGING CONCEPT':'PRODUCT GALLERY'}</span>{media===-1&&<button className="quiet" onClick={()=>{setReset(r=>r+1);setSpin(false);}}>Reset view</button>}</div>
+        {media===-1?<Viewer color={finishes[finish].color} open={open} onToggle={toggle} reset={reset} spin={spin} dimensions={dimensions}/>:<Image className="gallery-photo" style={{objectFit:'contain'}} src={photos[media].src} alt={photos[media].alt} fill sizes="(max-width: 900px) 90vw, 55vw"/>}
         {media===-1&&<div className="stage-bottom"><span>Drag to rotate / Scroll to zoom / Click a drawer</span><button className="quiet" onClick={()=>setSpin(!spin)} aria-pressed={spin}>{spin?'Pause rotation':'Auto rotate'}</button></div>}
-      </div><div className="gallery-thumbs" aria-label="Product media"><button className={media===-1?'thumb active':'thumb'} aria-pressed={media===-1} onClick={()=>setMedia(-1)}><span className="cube-icon">3D</span><span>Explore in 3D</span></button>{photos.map((photo,i)=><button key={photo.src} className={media===i?'thumb active':'thumb'} aria-pressed={media===i} onClick={()=>setMedia(i)}><Image src={photo.src} alt="" width={118} height={62}/><span>{photo.label}</span></button>)}</div></div>
+      </div><style>{`
+        .gallery-thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(3px,1vw,10px)}
+        .gallery-thumbs .thumb{width:100%;min-width:0;padding:3px;font-size:clamp(9px,1.7vw,11px);text-align:center}
+        .gallery-thumbs .thumb img{object-fit:contain}
+        .stage:has(.gallery-photo){background:#f8f2e9;display:grid;place-items:center}
+        .stage:has(.gallery-photo) .stage-top{background:#fffc;padding:6px 9px;width:fit-content;left:8px;top:8px}
+        @media(max-width:440px){.gallery-thumbs .thumb{height:88px;justify-content:flex-start;gap:3px}.gallery-thumbs .thumb img,.gallery-thumbs .cube-icon{height:48px;margin:0}}
+      `}</style><div className="gallery-thumbs" aria-label="Product media"><button className={media===-1?'thumb active':'thumb'} aria-pressed={media===-1} onClick={()=>setMedia(-1)}><span className="cube-icon">3D</span><span>Explore in 3D</span></button>{photos.map((photo,i)=><button key={photo.src} className={media===i?'thumb active':'thumb'} aria-pressed={media===i} onClick={()=>setMedia(i)}><Image src={photo.src} alt="" width={118} height={62}/><span>{photo.label}</span></button>)}</div></div>
       <aside className="panel"><div className="intro"><p className="eyebrow">FORMA COFFEE COLLECTION</p><h1>Capsule<br className="desktop-break"/> organizer.</h1><a href="#reviews" className="rating"><span className="stars" aria-label="5 out of 5 stars">★★★★★</span><strong>5.0</strong><span>Demo rating</span></a><p className="subtitle">Your favorite blends, beautifully organized. A compact espresso station with four sliding trays and three glass cup rests.</p><div className="price-row"><strong>{money(PRICE)}</strong><span>USD</span></div></div>
         <div className="config-block"><div className="label"><h2>Choose your finish</h2><span>{finishes[finish].name}</span></div><div className="swatches">{finishes.map((f,i)=><button key={f.name} className={'swatch '+(i===finish?'selected':'')} style={{'--swatch':f.color} as React.CSSProperties} aria-label={f.name} aria-pressed={i===finish} onClick={()=>{setFinish(i);setMedia(-1);}}><span/></button>)}</div><p className="muted">Brushed silver drawer fronts on every finish.</p></div>
         <div className="purchase-row"><Quantity value={quantity} onChange={setQuantity}/><button className="add-button" onClick={add}><BagIcon/>{added?'Added to basket':'Add to basket'}<span aria-hidden="true">+</span></button></div><p className="purchase-note">Prototype store · No payment is collected.</p>
