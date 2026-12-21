@@ -8,17 +8,15 @@ import {
   MeshReflectorMaterial,
   OrbitControls,
 } from "@react-three/drei";
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense } from "react";
 import { NeutralToneMapping, ACESFilmicToneMapping } from "three";
 import CapsuleHolder6 from "./CapsuleHolder6";
 import type { Finish } from "./finishes";
-import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 
 type Props = {
   finish: Finish;
   open: boolean;
   onToggle: () => void;
-  reset: number;
   spin: boolean;
   dimensions: boolean;
 };
@@ -64,22 +62,13 @@ const POLAR_ANGLE = Math.atan2(
   CAMERA_POSITION[1] - CAMERA_TARGET[1],
 );
 
-function CameraControls({ reset, spin }: Pick<Props, "reset" | "spin">) {
-  const controls = useRef<OrbitControlsImpl>(null);
-  useEffect(() => {
-    controls.current?.saveState();
-  }, []);
-  useEffect(() => {
-    controls.current?.reset();
-  }, [reset]);
+function CameraControls({ spin }: Pick<Props, "spin">) {
   return (
     <OrbitControls
-      ref={controls}
       makeDefault
       target={CAMERA_TARGET}
       enablePan={false}
-      minDistance={3.5}
-      maxDistance={12}
+      enableZoom={false}
       minPolarAngle={POLAR_ANGLE}
       maxPolarAngle={POLAR_ANGLE}
       autoRotate={spin}
@@ -148,7 +137,7 @@ export default function Viewer(props: Props) {
             far={3}
           />
         </Suspense>
-        <CameraControls reset={props.reset} spin={props.spin} />
+        <CameraControls spin={props.spin} />
       </Canvas>
     </div>
   );

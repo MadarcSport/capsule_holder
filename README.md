@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Drag left or right to rotate at a fixed viewing angle and scroll/pinch to zoom. Click Open or any drawer to extend the trays from bottom to top (100%, 75%, 50%, 25%). Close reverses the sequence. Reset view returns the camera to its initial position.
+Open http://localhost:3000. Choose a finish in the bottom-left of the 3D viewer. The side panel shows the selected finish. Drag left or right to rotate. Camera distance and tilt stay fixed. Click **Open drawers** in the top-right of the viewer or click any drawer to extend the trays from bottom to top (100%, 75%, 50%, 25%). **Close drawers** reverses the sequence.
 
 ## 3D asset
 

@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react';
 
 const Viewer = dynamic(() => import('./Viewer'), { ssr: false, loading: () => <div className="loading">Preparing your 3D model...</div> });
 import { finishes } from './finishes';
+import FinishSwatches from './FinishSwatches';
+import DrawerToggle from './DrawerToggle';
 const photos = [
   {src:'/images/coffee-station.png',label:'Coffee station',alt:'Concept rendering of a blue capsule organizer beside an espresso machine in a warm kitchen'},
   {src:'/images/drawer-detail.png',label:'Drawer detail',alt:'Concept rendering of a red capsule organizer with open silver drawers and espresso glasses'},
@@ -19,7 +21,7 @@ function BagIcon(){return <span className="bag-icon" aria-hidden="true"/>;}
 function Quantity({value,onChange,label='Quantity'}:{value:number;onChange:(n:number)=>void;label?:string}){return <div className="quantity" role="group" aria-label={label}><button type="button" aria-label={`Decrease ${label.toLowerCase()}`} disabled={value<=1} onClick={()=>onChange(value-1)}>-</button><span>{value}</span><button type="button" aria-label={`Increase ${label.toLowerCase()}`} disabled={value>=99} onClick={()=>onChange(value+1)}>+</button></div>;}
 
 export default function Storefront(){
-  const [finish,setFinish]=useState(0),[open,setOpen]=useState(false),[reset,setReset]=useState(0),[spin,setSpin]=useState(false),[dimensions,setDimensions]=useState(false),[media,setMedia]=useState(-1),[quantity,setQuantity]=useState(1),[cart,setCart]=useState<CartLine[]>([]),[hydrated,setHydrated]=useState(false),[basket,setBasket]=useState(false),[checkout,setCheckout]=useState(false),[added,setAdded]=useState(false);
+  const [finish,setFinish]=useState(0),[open,setOpen]=useState(false),[spin,setSpin]=useState(false),[dimensions,setDimensions]=useState(false),[media,setMedia]=useState(-1),[quantity,setQuantity]=useState(1),[cart,setCart]=useState<CartLine[]>([]),[hydrated,setHydrated]=useState(false),[basket,setBasket]=useState(false),[checkout,setCheckout]=useState(false),[added,setAdded]=useState(false);
   const count=cart.reduce((sum,line)=>sum+line.quantity,0),subtotal=count*PRICE;
   useEffect(()=>{try{const stored:unknown=JSON.parse(localStorage.getItem('forma-cart-v1')||'[]');if(Array.isArray(stored))setCart(stored.filter((line):line is CartLine=>line && Number.isInteger(line.finish) && line.finish>=0 && line.finish<finishes.length && Number.isInteger(line.quantity) && line.quantity>0 && line.quantity<=99));}catch{/* start empty */}setHydrated(true);},[]);
   useEffect(()=>{if(hydrated)try{localStorage.setItem('forma-cart-v1',JSON.stringify(cart));}catch{/* storage unavailable */}},[cart,hydrated]);
@@ -34,9 +36,9 @@ export default function Storefront(){
     <header className="header"><a href="#top" className="wordmark" aria-label="Forma Coffee home">forma<span>.</span></a><nav aria-label="Main navigation"><a href="#top">Organizer</a><a href="#details">Features</a><a href="#specifications">Specifications</a></nav><button className="cart-trigger" onClick={()=>{setCheckout(false);setBasket(true);}}><BagIcon/><span>Basket</span><strong>{count}</strong></button></header>
     <div className="crumbs"><a href="#top">Coffee accessories</a><span>/</span><span>Capsule organizer</span></div>
     <section className="hero" id="top">
-      <div className="product-gallery"><div className="stage"><div className="stage-top"><span>{media===-1?'INTERACTIVE 3D':media===2?'PROPOSED DIMENSIONS':media===3?'PACKAGING CONCEPT':'PRODUCT GALLERY'}</span>{media===-1&&<button className="quiet" onClick={()=>{setReset(r=>r+1);setSpin(false);}}>Reset view</button>}</div>
-        {media===-1?<Viewer finish={finishes[finish]} open={open} onToggle={toggle} reset={reset} spin={spin} dimensions={dimensions}/>:<Image className="gallery-photo" style={{objectFit:'contain'}} src={photos[media].src} alt={photos[media].alt} fill sizes="(max-width: 900px) 90vw, 55vw"/>}
-        {media===-1&&<div className="stage-bottom"><span>Drag to rotate / Scroll to zoom / Click a drawer</span><button className="quiet" onClick={()=>setSpin(!spin)} aria-pressed={spin}>{spin?'Pause rotation':'Auto rotate'}</button></div>}
+      <div className="product-gallery"><div className="stage"><div className="stage-top"><span>{media===-1?'INTERACTIVE 3D':media===2?'PROPOSED DIMENSIONS':media===3?'PACKAGING CONCEPT':'PRODUCT GALLERY'}</span>{media===-1&&<DrawerToggle open={open} onToggle={toggle} />}</div>
+        {media===-1?<Viewer finish={finishes[finish]} open={open} onToggle={toggle} spin={spin} dimensions={dimensions}/>:<Image className="gallery-photo" style={{objectFit:'contain'}} src={photos[media].src} alt={photos[media].alt} fill sizes="(max-width: 900px) 90vw, 55vw"/>}
+        {media===-1&&<div className="stage-bottom"><FinishSwatches finish={finish} onSelect={setFinish} /><button className="quiet" onClick={()=>setSpin(!spin)} aria-pressed={spin}>{spin?'Pause rotation':'Auto rotate'}</button></div>}
       </div><style>{`
         .gallery-thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(3px,1vw,10px)}
         .gallery-thumbs .thumb{width:100%;min-width:0;padding:3px;font-size:clamp(9px,1.7vw,11px);text-align:center}
@@ -46,19 +48,9 @@ export default function Storefront(){
         @media(max-width:440px){.gallery-thumbs .thumb{height:88px;justify-content:flex-start;gap:3px}.gallery-thumbs .thumb img,.gallery-thumbs .cube-icon{height:48px;margin:0}}
       `}</style><div className="gallery-thumbs" aria-label="Product media"><button className={media===-1?'thumb active':'thumb'} aria-pressed={media===-1} onClick={()=>setMedia(-1)}><span className="cube-icon">3D</span><span>Explore in 3D</span></button>{photos.map((photo,i)=><button key={photo.src} className={media===i?'thumb active':'thumb'} aria-pressed={media===i} onClick={()=>setMedia(i)}><Image src={photo.src} alt="" width={118} height={62}/><span>{photo.label}</span></button>)}</div></div>
       <aside className="panel"><div className="intro"><p className="eyebrow">FORMA COFFEE COLLECTION</p><h1>Capsule<br className="desktop-break"/> organizer.</h1><a href="#reviews" className="rating"><span className="stars" aria-label="5 out of 5 stars">★★★★★</span><strong>5.0</strong><span>Demo rating</span></a><p className="subtitle">Your favorite blends, beautifully organized. A compact espresso station with four sliding trays and three glass cup rests.</p><div className="price-row"><strong>{money(PRICE)}</strong><span>USD</span></div></div>
-        <div className="config-block"><div className="label"><h2>Finish</h2><span>{finishes[finish].name}</span></div><div className="swatches">{finishes.map((f,i)=><button key={f.name} className={'swatch '+(i===finish?'selected':'')} style={{'--swatch':f.color} as React.CSSProperties} aria-label={f.name} aria-pressed={i===finish} onClick={()=>{setFinish(i);setMedia(-1);}}><span/></button>)}</div><p className="muted">Choose the housing finish. The cups stay Creamy White.</p></div>
+        <div className="config-block"><div className="label"><h2>Finish</h2><span>{finishes[finish].name}</span></div></div>
         <div className="purchase-row"><Quantity value={quantity} onChange={setQuantity}/><button className="add-button" onClick={add}><BagIcon/>{added?'Added to basket':'Add to basket'}<span aria-hidden="true">+</span></button></div><p className="purchase-note">Prototype store · No payment is collected.</p>
         <div className="config-block drawer-config">
-          <div className="label">
-            <h2>Explore the drawers</h2>
-            <button type="button" className="drawer-toggle" aria-expanded={open} onClick={toggle}>
-              {open?'Close drawers':'Open drawers'}
-              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="12" fill="var(--espresso)"/>
-                <path d="M7 10l5 5 5-5" fill="none" stroke="#fff5e4" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-            </button>
-          </div>
           <button className="text-button" aria-pressed={dimensions} onClick={()=>{setMedia(-1);setDimensions(!dimensions);}}>{dimensions?'Hide':'Show'} dimensions</button>
         </div>
         <div className="mini-specs"><div><strong>40</strong><span>capsules</span></div><div><strong>4</strong><span>drawers</span></div><div><strong>3</strong><span>espresso cups</span></div></div>
