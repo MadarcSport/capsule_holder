@@ -28,7 +28,7 @@ export default function Configurator() {
       </aside>
     </section>
     <section className="details" id="details"><div><p className="eyebrow">DESIGNED FOR YOUR COFFEE RITUAL</p><h2>Everything in its place.</h2><p>Four independent trays keep your coffee selection organized, while three recessed cup rests keep espresso glasses within reach.</p></div><dl><div><dt>Size �� D �� W �� H</dt><dd>250 �� 105 �� 205 mm</dd></div><div><dt>Format</dt><dd>Original-style capsules</dd></div><div><dt>Capacity</dt><dd>10 capsules per drawer</dd></div><div><dt>Model</dt><dd>Concept prototype</dd></div></dl></section>
-    <footer><span>forma.</span><a href="/capsuleHolder6.glb" download>Download the 3D model ��</a></footer>
+    <footer><span>forma.</span><a href="/capsuleHolder7.glb" download>Download the 3D model ��</a></footer>
   </>;
 }
 

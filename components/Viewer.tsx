@@ -10,7 +10,7 @@ import {
 } from "@react-three/drei";
 import { Suspense } from "react";
 import { NeutralToneMapping, ACESFilmicToneMapping } from "three";
-import CapsuleHolder6 from "./CapsuleHolder6";
+import CapsuleHolder7 from "./CapsuleHolder7";
 import type { Finish } from "./finishes";
 
 type Props = {
@@ -31,7 +31,7 @@ function Product({
     <group>
       {/* Center the GLB on the floor and rotate its -X drawer axis toward +Z. */}
       <group scale={0.025} rotation-y={Math.PI / 2}>
-        <CapsuleHolder6
+        <CapsuleHolder7
           finish={finish}
           position={[0, 32.06, 17.675]}
           open={open}
@@ -58,7 +58,10 @@ function Product({
 const CAMERA_POSITION = [4.1, 3.79, 5.95] as const;
 const CAMERA_TARGET = [0, 1.15, 0.15] as const;
 const POLAR_ANGLE = Math.atan2(
-  Math.hypot(CAMERA_POSITION[0] - CAMERA_TARGET[0], CAMERA_POSITION[2] - CAMERA_TARGET[2]),
+  Math.hypot(
+    CAMERA_POSITION[0] - CAMERA_TARGET[0],
+    CAMERA_POSITION[2] - CAMERA_TARGET[2],
+  ),
   CAMERA_POSITION[1] - CAMERA_TARGET[1],
 );
 
